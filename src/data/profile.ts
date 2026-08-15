@@ -19,18 +19,18 @@ export const profile: Profile = {
   identity: ['AI', 'Public Health', 'Data Science'],
   tagline: 'Research • Technology • Social Impact',
   initials: 'SA',
-  // Real portrait, copied from reference/profile.jpg. `initials` stays as the
-  // fallback if this is ever cleared. BASE_URL keeps the path correct when the
-  // site is served from a repository subpath rather than the domain root.
-  photo: `${import.meta.env.BASE_URL}profile.jpg`,
+  // Real portrait, cropped square by scripts/optimize-profile.mjs from the
+  // supplied headshot. `initials` stays as the fallback if this is ever
+  // cleared. BASE_URL keeps the path correct when the site is served from a
+  // repository subpath rather than the domain root.
+  photo: `${import.meta.env.BASE_URL}profile/sanjida-akter.webp`,
   contact: [
     {
       id: 'email',
       label: 'Email',
-      // No verified address supplied — deliberately not a realistic-looking one.
-      value: 'Email not provided',
+      value: 'sanjidaaaakter20@gmail.com',
       icon: 'mail',
-      placeholder: true,
+      href: 'mailto:sanjidaaaakter20@gmail.com',
     },
     {
       id: 'phone',

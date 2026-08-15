@@ -1,55 +1,61 @@
-import type { JSX } from 'react';
-import { artIntro, artRecognition, artworks } from '../data/art';
+import { useCallback, useState, type JSX } from 'react';
+import { artRecognition, artworks } from '../data/art';
+import { allGalleryWorks, artCategories } from '../data/artGallery';
+import { ArtGallery } from '../components/ArtGallery';
 import { Icon } from '../components/Icon';
+import { Lightbox } from '../components/Lightbox';
 import { Reveal } from '../components/Reveal';
 import { SectionTitle } from '../components/SectionTitle';
+import type { GalleryArtwork } from '../data/types';
 
 export function Art(): JSX.Element {
+  /**
+   * One viewer for the whole page, indexing the flat list, so the arrows carry
+   * on across category boundaries instead of dead-ending at each grid.
+   */
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const open = useCallback((work: GalleryArtwork) => {
+    setOpenIndex(allGalleryWorks.findIndex((candidate) => candidate.id === work.id));
+  }, []);
+
   return (
     <article className="page-body">
       <SectionTitle
         as="h1"
         title="Art"
         id="page-title"
-        lead="Mural, graffiti and published youth artwork — visual work made at scale and in public."
+        lead="Paint, paper and photographs — alongside mural and published work made at scale and in public."
       />
 
-      <Reveal className="research-feature">
-        <p className="research-feature__eyebrow">
-          <Icon name="palette" size={15} aria-hidden="true" /> {artIntro.eyebrow}
-        </p>
-        <h2 className="research-feature__title">{artIntro.headline}</h2>
-        <p className="research-feature__byline">{artIntro.org}</p>
-        <p className="research-feature__summary">{artIntro.summary}</p>
-
-        <ul className="research-feature__facts">
-          {artIntro.facts.map((fact) => (
-            <li key={fact.label}>
-              <span className="research-feature__fact-value">{fact.value}</span>
-              <span className="research-feature__fact-label">{fact.label}</span>
+      <Reveal as="section" className="art-index" aria-label="Jump to a gallery">
+        <ul>
+          {artCategories.map((category) => (
+            <li key={category.id}>
+              <a href={`#${category.id}`}>
+                <Icon name={category.icon} size={15} aria-hidden="true" />
+                <span>{category.label}</span>
+                <span className="art-index__count">{category.works.length}</span>
+              </a>
             </li>
           ))}
         </ul>
       </Reveal>
 
-      <section aria-labelledby="gallery-heading">
-        <SectionTitle title="Gallery" id="gallery-heading" />
+      {artCategories.map((category) => (
+        <ArtGallery key={category.id} category={category} onOpen={open} />
+      ))}
+
+      <section aria-labelledby="public-work-heading">
+        <SectionTitle
+          title="Public & published work"
+          id="public-work-heading"
+          lead="Work made for walls and for print, recorded here from the supplied account rather than from images."
+        />
         <ul className="card-grid card-grid--art">
           {artworks.map((artwork, index) => (
             <Reveal as="li" key={artwork.id} delay={Math.min(index * 60, 200)}>
               <article className="art-card">
-                {artwork.image ? (
-                  <figure className="art-card__media">
-                    <img src={artwork.image} alt={artwork.alt ?? artwork.title} loading="lazy" />
-                  </figure>
-                ) : (
-                  /* Deliberate empty slot — no stand-in imagery is shown as Sanjida's work. */
-                  <div className="art-card__media art-card__media--empty">
-                    <Icon name="image" size={26} aria-hidden="true" />
-                    <span>Artwork image to be added</span>
-                  </div>
-                )}
-
                 <div className="art-card__body">
                   <p className="art-card__medium">{artwork.medium}</p>
                   <h3>{artwork.title}</h3>
@@ -82,6 +88,13 @@ export function Art(): JSX.Element {
           </ul>
         </Reveal>
       </section>
+
+      <Lightbox
+        works={allGalleryWorks}
+        index={openIndex}
+        onClose={() => setOpenIndex(null)}
+        onIndexChange={setOpenIndex}
+      />
     </article>
   );
 }

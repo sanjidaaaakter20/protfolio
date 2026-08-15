@@ -319,46 +319,6 @@
   box-shadow: var(--shadow-md);
 }
 
-.art-card__media {
-  aspect-ratio: 4 / 3;
-  background: var(--surface-3);
-  border-bottom: 1px solid var(--line);
-}
-
-.art-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Empty slot — an obvious placeholder, never a stand-in image. */
-.art-card__media--empty {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  padding: 16px;
-  text-align: center;
-  color: var(--muted-2);
-  background:
-    repeating-linear-gradient(
-      135deg,
-      var(--surface-3) 0 10px,
-      var(--surface-2) 10px 20px
-    );
-}
-
-.art-card__media--empty svg {
-  color: var(--accent-ink);
-  opacity: 0.55;
-}
-
-.art-card__media--empty span {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
 .art-card__body {
   display: flex;
   flex-direction: column;
@@ -506,6 +466,473 @@ a.contact-card__value:hover {
   color: var(--muted-2);
 }
 
+/* --- Art gallery: category index ---------------------------------------- */
+
+/* No top margin — `.page-body` is a grid and already spaces its children. */
+.art-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.art-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+
+.art-index a:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+}
+
+.art-index a svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+
+.art-index__count {
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-2);
+}
+
+/* --- Art gallery: category section -------------------------------------- */
+
+.art-section {
+  /* Offsets the anchor jump so the heading is not flush against the viewport. */
+  scroll-margin-top: 24px;
+  /*
+   * Layers translate vertically only, but clipping here guarantees the drift
+   * can never contribute horizontal scroll on any viewport.
+   */
+  overflow-x: clip;
+}
+
+/* Small lift on top of the page grid gap, to set each gallery apart. */
+.art-section__head {
+  margin-top: 16px;
+}
+
+.art-section__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.art-section__head h2 {
+  margin-top: 6px;
+  font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+  letter-spacing: -0.02em;
+}
+
+.art-section__rule {
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin-top: 12px;
+  background: var(--accent);
+}
+
+.art-section__blurb {
+  max-width: 56ch;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.art-section__count {
+  margin-top: 6px;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
+}
+
+/* --- Art gallery: tiles -------------------------------------------------- */
+
+.art-grid {
+  display: grid;
+  /* minmax(0,…) lets a column shrink below its image width — no page overflow. */
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 20px 18px;
+  margin-top: 22px;
+  list-style: none;
+}
+
+.art-grid__item {
+  min-width: 0;
+}
+
+/*
+ * Tiles get a touch of scale on top of the shared reveal, so a row settles into
+ * place rather than only sliding. Overrides `.reveal`, which is one class less
+ * specific; the reduced-motion path still wins because Reveal renders straight
+ * to `.is-visible` and this pair resolves to `transform: none`.
+ */
+.art-grid__item.reveal {
+  transform: translateY(18px);
+}
+
+.art-grid__item.reveal.is-visible {
+  transform: translateY(var(--art-drift, 0px));
+}
+
+/*
+ * Parallax layering. Three separate elements each own ONE transform, so the
+ * continuously-updated scroll drift never shares a property with a transitioned
+ * hover state — that separation is what keeps the motion jitter-free:
+ *
+ *   .art-grid__item   entrance reveal (transitioned, one-shot) + editorial drift
+ *   .art-tile         card parallax   (untransitioned, per-frame)
+ *   .art-tile__plane  image parallax  (untransitioned, per-frame, opposed)
+ *   .art-tile__image  hover / reveal scale (transitioned)
+ */
+.art-tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+
+/* Promoted to its own layer only while on screen — see useParallax.ts. */
+.art-tile.is-parallax-live,
+.art-tile__plane.is-parallax-live,
+.art-section__head-inner.is-parallax-live {
+  will-change: transform;
+}
+
+.art-section__head-inner {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+
+/*
+ * Static offsets give the grid an editorial rhythm. They are folded into the
+ * reveal transform rather than using margins, so nothing triggers layout, and
+ * the pattern repeats every four tiles: normal, lower, higher, lower.
+ */
+.art-grid__item--drift-1 {
+  --art-drift: calc(16px * var(--drift-unit, 1));
+}
+
+.art-grid__item--drift-2 {
+  --art-drift: calc(-12px * var(--drift-unit, 1));
+}
+
+.art-grid__item--drift-3 {
+  --art-drift: calc(10px * var(--drift-unit, 1));
+}
+
+.art-tile__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* One frame across all three categories, so the page keeps a single rhythm. */
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  cursor: zoom-in;
+  transition:
+    border-color var(--t-med) var(--ease),
+    box-shadow var(--t-med) var(--ease),
+    transform var(--t-med) var(--ease);
+}
+
+/*
+ * The drifting image layer. Scaled up slightly so its vertical travel never
+ * exposes an edge inside the clipped frame. Scaling (rather than insetting)
+ * keeps the box at exactly 4:5, so `cover` crops each artwork on the same axis
+ * it did before the parallax existed and every `object-position` still holds.
+ */
+.art-tile__plane {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.09);
+}
+
+.art-tile__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Cover the uniform frame; per-artwork object-position keeps subjects in. */
+  object-fit: cover;
+  object-position: center;
+  /* Starts held back; the reveal below releases it to 1. */
+  transform: scale(var(--art-scale, 0.96));
+  transition: transform 620ms var(--ease);
+}
+
+.art-grid__item.is-visible .art-tile__image {
+  --art-scale: 1;
+}
+
+/* Darkens the lower edge on hover so the zoom reads as intentional. */
+.art-tile__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(16, 16, 18, 0.34), rgba(16, 16, 18, 0) 46%);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+  pointer-events: none;
+}
+
+.art-tile__cue {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--t-med) var(--ease),
+    transform var(--t-med) var(--ease);
+  pointer-events: none;
+}
+
+.art-tile__trigger:hover,
+.art-tile__trigger:focus-visible {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/*
+ * Hover rides the same custom property as the reveal, so the two never write
+ * competing `transform` values. Selector is item-scoped to outrank the
+ * `.art-grid__item.is-visible` rule that sets the resting scale.
+ */
+.art-grid__item .art-tile__trigger:hover .art-tile__image,
+.art-grid__item .art-tile__trigger:focus-visible .art-tile__image {
+  --art-scale: 1.045;
+}
+
+.art-tile__trigger:hover .art-tile__veil,
+.art-tile__trigger:focus-visible .art-tile__veil,
+.art-tile__trigger:hover .art-tile__cue,
+.art-tile__trigger:focus-visible .art-tile__cue {
+  opacity: 1;
+}
+
+.art-tile__trigger:hover .art-tile__cue,
+.art-tile__trigger:focus-visible .art-tile__cue {
+  transform: none;
+}
+
+.art-tile__caption {
+  padding: 12px 2px 0;
+}
+
+.art-tile__caption h3 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.art-tile__caption p {
+  margin-top: 5px;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/*
+ * Touch devices get no hover state, so the affordance is shown permanently
+ * rather than being unreachable.
+ */
+@media (hover: none) {
+  .art-tile__cue {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Reduced motion: the hook never registers a layer, so `--parallax-y` is never
+ * written and every drift resolves to its 0px fallback. These rules strip the
+ * remaining static offsets and scales, leaving the plain opacity fade.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .art-grid {
+    --drift-unit: 0;
+  }
+
+  .art-tile,
+  .art-tile__plane,
+  .art-tile__image,
+  .art-section__head-inner {
+    transform: none;
+  }
+}
+
+/* --- Art gallery: lightbox ---------------------------------------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 32px);
+  background: rgba(14, 14, 16, 0.84);
+  backdrop-filter: blur(6px);
+  animation: lightbox-in 220ms var(--ease);
+}
+
+.lightbox__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1040px);
+  max-height: 100%;
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  color: var(--on-dark);
+}
+
+.lightbox__count {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--on-dark-muted);
+}
+
+.lightbox__btn {
+  display: grid;
+  place-content: center;
+  /* 40px keeps the tap target comfortable on a phone. */
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--dark-line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-dark);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+
+.lightbox__btn:hover,
+.lightbox__btn:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lightbox__image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  /* Bounded so a tall painting cannot push the caption off screen. */
+  max-height: min(68vh, 780px);
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: var(--r-md);
+  background: var(--dark-2);
+}
+
+.lightbox__image--none {
+  animation: lightbox-image-in 300ms var(--ease);
+}
+
+.lightbox__image--next {
+  animation: lightbox-image-next 300ms var(--ease);
+}
+
+.lightbox__image--prev {
+  animation: lightbox-image-prev 300ms var(--ease);
+}
+
+.lightbox__caption {
+  max-width: 62ch;
+  margin: 16px auto 0;
+  text-align: center;
+  color: var(--on-dark);
+}
+
+.lightbox__caption h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.lightbox__caption p {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--on-dark-muted);
+}
+
+.lightbox__nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lightbox-image-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes lightbox-image-next {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes lightbox-image-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
 /* --- Small screens ------------------------------------------------------ */
 
 @media (max-width: 699px) {
@@ -538,7 +965,34 @@ a.contact-card__value:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .art-card__media {
-    aspect-ratio: 3 / 2;
+  /* Two columns still fit a phone at this tile size and read better than one. */
+  .art-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    /* Softer editorial offsets; the scroll travel is scaled in useParallax.ts. */
+    --drift-unit: 0.4;
+  }
+
+  .art-section__head {
+    margin-top: 8px;
+  }
+
+  .art-tile__caption p {
+    font-size: 0.78rem;
+  }
+
+  .lightbox__image {
+    max-height: 58vh;
+  }
+
+  .lightbox__caption {
+    margin-top: 12px;
+  }
+}
+
+/* Below ~400px two columns get too cramped for the captions to breathe. */
+@media (max-width: 399px) {
+  .art-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

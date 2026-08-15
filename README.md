@@ -74,7 +74,7 @@ BASE_PATH=/ npm run build   # build for a root domain instead
 React Router picks the same value up through `import.meta.env.BASE_URL`, and any code referencing a file in `public/` should do the same:
 
 ```ts
-photo: `${import.meta.env.BASE_URL}profile.jpg`
+photo: `${import.meta.env.BASE_URL}profile/sanjida-akter.webp`
 ```
 
 ### Deep links

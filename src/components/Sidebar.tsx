@@ -10,7 +10,15 @@ export function Sidebar(): JSX.Element {
       <div className="sidebar__top">
         <div className="avatar" aria-hidden={profile.photo ? undefined : 'true'}>
           {profile.photo ? (
-            <img src={profile.photo} alt={`Portrait of ${profile.name}`} />
+            <img
+              src={profile.photo}
+              alt={`Portrait of ${profile.name}`}
+              width={560}
+              height={560}
+              // Above the fold on every page — never defer it.
+              fetchPriority="high"
+              decoding="async"
+            />
           ) : (
             <span className="avatar__initials">{profile.initials}</span>
           )}
@@ -47,7 +55,7 @@ export function Sidebar(): JSX.Element {
           {profile.contact.map((item) => (
             <li key={item.id} className="contact-list__item">
               <span className="contact-list__icon" aria-hidden="true">
-                <Icon name={item.icon} size={17} />
+                <Icon name={item.icon} size={19} />
               </span>
               <span className="contact-list__body">
                 <span className="contact-list__label">{item.label}</span>

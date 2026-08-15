@@ -121,14 +121,39 @@ export interface Artwork {
   year?: string;
   /** Verified recognition only — no invented awards. */
   achievement?: string;
+}
+
+/**
+ * One image in the art gallery. Two renditions are emitted by
+ * scripts/optimize-art.mjs: `thumb` for the grid, `full` for the lightbox.
+ */
+export interface GalleryArtwork {
+  id: string;
+  title: string;
+  /** Short, written from what is visible in the image — never invented context. */
+  description: string;
+  /** Describes the artwork itself, never the filename. */
+  alt: string;
+  thumb: string;
+  full: string;
+  /** Intrinsic size of `full`, so the viewer reserves space before it loads. */
+  width: number;
+  height: number;
   /**
-   * Path to a real artwork file in /public (e.g. '/art/mural.jpg').
-   * Leave undefined and the card renders an empty, clearly-labelled slot —
-   * never a generated stand-in presented as Sanjida's work.
+   * `object-position` for the uniform card crop, chosen per composition so the
+   * subject survives. Defaults to centre when omitted.
    */
-  image?: string;
-  /** Alt text used when `image` is supplied. */
-  alt?: string;
+  focus?: string;
+}
+
+export interface ArtCategory {
+  id: string;
+  label: string;
+  eyebrow: string;
+  icon: IconName;
+  /** One line on what holds the group together, shown under the heading. */
+  blurb: string;
+  works: GalleryArtwork[];
 }
 
 export interface Achievement {

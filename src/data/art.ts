@@ -9,26 +9,14 @@ import type { Artwork } from './types';
  * Kishore Alo Magazine — an 8-member team, a 72 × 19 ft mural seen by roughly
  * 10,000 viewers, featured on BTV, and published nationally twice.
  *
- * NO artwork image files were supplied with the project, so every `image` is
- * undefined and each card renders an empty, clearly-labelled slot. To add real
- * work later: drop the file in /public/art/ and set `image` (plus `alt`) here.
- * Do not substitute generated or stock imagery — the slot is deliberate.
+ * These three entries are the *record* of that work — no photographs of the
+ * mural, the graffiti or the printed pages were supplied, so they render as
+ * text cards. Do not substitute generated or stock imagery for them.
+ *
+ * The photographed artwork that WAS supplied (acrylic, watercolour and
+ * photography) lives in ./artGallery.ts and renders as the image galleries.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-
-export const artIntro = {
-  eyebrow: 'Mural • Graffiti • Youth art',
-  headline: '72 × 19 ft campus mural',
-  org: 'Rajshahi Government City College · Kishore Alo Magazine',
-  summary:
-    'Visual work made at scale and in public — led as a team effort, seen by thousands on campus, and carried further through national television and print.',
-  facts: [
-    { label: 'Scale', value: '72 × 19 ft' },
-    { label: 'Team', value: '8 members' },
-    { label: 'Reach', value: '~10,000 viewers' },
-    { label: 'Coverage', value: 'BTV feature' },
-  ],
-};
 
 export const artworks: Artwork[] = [
   {
