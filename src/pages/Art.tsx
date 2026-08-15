@@ -1,5 +1,4 @@
 import { useCallback, useState, type JSX } from 'react';
-import { artRecognition, artworks } from '../data/art';
 import { allGalleryWorks, artCategories } from '../data/artGallery';
 import { ArtGallery } from '../components/ArtGallery';
 import { Icon } from '../components/Icon';
@@ -25,7 +24,7 @@ export function Art(): JSX.Element {
         as="h1"
         title="Art"
         id="page-title"
-        lead="Paint, paper and photographs — alongside mural and published work made at scale and in public."
+        lead="Acrylic on canvas, watercolour on paper, and photographs from life."
       />
 
       <Reveal as="section" className="art-index" aria-label="Jump to a gallery">
@@ -45,49 +44,6 @@ export function Art(): JSX.Element {
       {artCategories.map((category) => (
         <ArtGallery key={category.id} category={category} onOpen={open} />
       ))}
-
-      <section aria-labelledby="public-work-heading">
-        <SectionTitle
-          title="Public & published work"
-          id="public-work-heading"
-          lead="Work made for walls and for print, recorded here from the supplied account rather than from images."
-        />
-        <ul className="card-grid card-grid--art">
-          {artworks.map((artwork, index) => (
-            <Reveal as="li" key={artwork.id} delay={Math.min(index * 60, 200)}>
-              <article className="art-card">
-                <div className="art-card__body">
-                  <p className="art-card__medium">{artwork.medium}</p>
-                  <h3>{artwork.title}</h3>
-                  {artwork.org ? <p className="art-card__org">{artwork.org}</p> : null}
-                  <p className="art-card__description">{artwork.description}</p>
-                  {artwork.year ? <p className="art-card__year">{artwork.year}</p> : null}
-                  {artwork.achievement ? (
-                    <p className="art-card__achievement">
-                      <Icon name="spark" size={15} aria-hidden="true" />
-                      <span>{artwork.achievement}</span>
-                    </p>
-                  ) : null}
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="recognition-heading">
-        <SectionTitle title="Recognition" id="recognition-heading" />
-        <Reveal>
-          <ul className="focus-grid">
-            {artRecognition.map((item) => (
-              <li key={item}>
-                <Icon name="check" size={15} aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </section>
 
       <Lightbox
         works={allGalleryWorks}

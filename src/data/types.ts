@@ -111,18 +111,6 @@ export interface PortfolioItem {
   featured?: boolean;
 }
 
-export interface Artwork {
-  id: string;
-  title: string;
-  medium: string;
-  org?: string;
-  description: string;
-  /** Only when verified. */
-  year?: string;
-  /** Verified recognition only — no invented awards. */
-  achievement?: string;
-}
-
 /**
  * One image in the art gallery. Two renditions are emitted by
  * scripts/optimize-art.mjs: `thumb` for the grid, `full` for the lightbox.
