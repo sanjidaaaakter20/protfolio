@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Design tokens — one place for colour, type, spacing and elevation.
+   Palette: warm neutral ground, white surfaces, charcoal navigation,
+   restrained gold accent. Accent is for emphasis, never for body text.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg: #f3f0e9;
+  --surface: #ffffff;
+  --surface-2: #faf8f4;
+  --surface-3: #f5f2ec;
+
+  /* Dark elements (sidebar, navigation, hero) */
+  --dark: #1a1b1f;
+  --dark-2: #24262b;
+  --dark-3: #2e3036;
+  --dark-line: rgba(255, 255, 255, 0.1);
+  --on-dark: #f4f2ee;
+  --on-dark-muted: #a7abb3;
+
+  /* Text */
+  --ink: #16181c;
+  --ink-2: #3b4048;
+  --muted: #676c74;
+  --muted-2: #878c94;
+
+  /* Lines */
+  --line: #e7e3db;
+  --line-strong: #d8d3c8;
+
+  /* Accent — gold */
+  --accent: #e0a51f;
+  --accent-bright: #ffc94a; /* only on dark surfaces */
+  --accent-ink: #7a5410; /* accent-coloured text on light surfaces (AA) */
+  --accent-wash: #fdf3dd;
+  --accent-wash-2: #f8e9c6;
+
+  /* Type */
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --r-pill: 999px;
+
+  /* Elevation — subtle only */
+  --shadow-sm: 0 1px 2px rgba(24, 22, 18, 0.04);
+  --shadow-md: 0 6px 20px rgba(24, 22, 18, 0.06);
+  --shadow-dark: 0 10px 30px rgba(18, 18, 20, 0.16);
+
+  /* Motion */
+  --ease: cubic-bezier(0.32, 0.72, 0.3, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+}
